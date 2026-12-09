@@ -242,8 +242,10 @@ The following functionality has been tested:
 ## 11. Deployment Information
 
 - GitHub Repository: https://github.com/harxshhhhh/thresholdiqfresh
-- Frontend Deployment: Pending
-- Backend Deployment: Pending
+- Frontend Deployment: https://thresholdiq-frontend.onrender.com?utm_source=chatgpt.com
+- Backend Deployment: https://thresholdiq-backend.onrender.com?utm_source=chatgpt.com
+- Hosting: Render
+- Database: MongoDB Atlas
 
 ## 12. Project Status
 
