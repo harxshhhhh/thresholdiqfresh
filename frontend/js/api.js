@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://thresholdiq-backend.onrender.com/api";
 
 // Get saved authentication token
 function getToken() {
