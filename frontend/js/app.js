@@ -332,6 +332,28 @@ $("readingForm").addEventListener("submit", async (event) => {
 });
 
 // ==========================================
+// Alert Severity Colours
+// ==========================================
+
+function getSeverityClass(severity) {
+    const value = String(severity || "").toUpperCase();
+
+    if (value === "HIGH") {
+        return "severity-badge severity-high";
+    }
+
+    if (value === "LOW") {
+        return "severity-badge severity-low";
+    }
+
+    if (value === "NORMAL") {
+        return "severity-badge severity-normal";
+    }
+
+    return "severity-badge";
+}
+
+// ==========================================
 // Alert Management
 // ==========================================
 
@@ -357,8 +379,16 @@ function renderAlerts(alerts) {
         const value = document.createElement("td");
         value.textContent = alert.value;
 
+        // Coloured severity badge
         const type = document.createElement("td");
-        type.textContent = alert.alertType || alert.severity || "-";
+
+        const severityBadge = document.createElement("span");
+        const severity = alert.alertType || alert.severity || "-";
+
+        severityBadge.className = getSeverityClass(severity);
+        severityBadge.textContent = severity;
+
+        type.appendChild(severityBadge);
 
         const status = document.createElement("td");
         status.textContent = alert.status;
@@ -453,8 +483,14 @@ function renderReadings(readings) {
         const value = document.createElement("td");
         value.textContent = reading.value;
 
+        // Coloured reading status badge
         const status = document.createElement("td");
-        status.textContent = reading.status;
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = getSeverityClass(reading.status);
+        statusBadge.textContent = reading.status;
+
+        status.appendChild(statusBadge);
 
         const recordedAt = document.createElement("td");
         recordedAt.textContent = new Date(

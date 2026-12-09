@@ -1,30 +1,46 @@
 
-/* ==============================
-   ThresholdIQ - Global Styles
-================================ */
+/* =========================================
+   ThresholdIQ — Premium SaaS Design System
+   Version 1.0
+   ========================================= */
 
 :root {
-    --primary: #635bff;
-    --primary-hover: #5048e5;
-    --background: #f4f6fb;
+    --primary: #315efb;
+    --primary-hover: #244bd6;
+    --primary-soft: #edf2ff;
+
+    --background: #f5f7fb;
     --surface: #ffffff;
-    --text: #20243a;
-    --muted: #737b91;
-    --border: #e5e8f0;
-    --success: #16a36a;
-    --danger: #dc4655;
-    --warning: #d99520;
-    --shadow: 0 8px 25px rgba(30, 40, 80, 0.06);
+    --surface-soft: #f8faff;
+
+    --text: #172033;
+    --text-secondary: #566179;
+    --muted: #8791a5;
+
+    --border: #e5e9f2;
+    --border-strong: #d7deeb;
+
+    --success: #159b69;
+    --success-soft: #e8f8f1;
+
+    --warning: #d58b18;
+    --warning-soft: #fff5df;
+
+    --danger: #df4b55;
+    --danger-soft: #fff0f0;
+
+    --shadow-sm: 0 2px 8px rgba(24, 39, 75, 0.04);
+    --shadow-md: 0 8px 28px rgba(24, 39, 75, 0.07);
+    --shadow-lg: 0 18px 50px rgba(24, 39, 75, 0.10);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+
+    --transition: 180ms ease;
 }
 
-body.dark-mode {
-    --background: #101421;
-    --surface: #1b2232;
-    --text: #f0f2fa;
-    --muted: #a4acc0;
-    --border: #30394d;
-    --shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-}
+/* ---------- Global ---------- */
 
 * {
     margin: 0;
@@ -32,41 +48,73 @@ body.dark-mode {
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: var(--background);
-    color: var(--text);
     min-height: 100vh;
-    transition: background 0.25s, color 0.25s;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(49, 94, 251, 0.045), transparent 28%),
+        var(--background);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background var(--transition), color var(--transition);
 }
 
 button,
-input {
+input,
+select,
+textarea {
     font: inherit;
 }
 
 button {
     cursor: pointer;
-    border: none;
 }
 
-/* ==============================
-   Header
-================================ */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(49, 94, 251, 0.2);
+    outline-offset: 2px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ---------- Header ---------- */
 
 .topbar {
-    background: var(--surface);
-    padding: 18px 6%;
+    min-height: 76px;
+    padding: 0 5%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: rgba(255, 255, 255, 0.92);
     border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-sm);
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 .topbar h1 {
-    font-size: 26px;
-    letter-spacing: -1px;
+    color: #172033;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
 }
 
 .topbar h1 span {
@@ -76,288 +124,685 @@ button {
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
 }
 
 #userName {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#themeToggle {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    font-size: 17px;
+    transition: all var(--transition);
+}
+
+#themeToggle:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+#logoutBtn {
+    padding: 9px 17px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 650;
+    transition: all var(--transition);
+}
+
+#logoutBtn:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* ---------- Main Layout ---------- */
+
+main {
+    width: min(1440px, 92%);
+    margin: 0 auto;
+    padding: 36px 0 60px;
+}
+
+.welcome-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.welcome-section h2 {
+    color: var(--text);
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.welcome-section p {
+    margin-top: 7px;
     color: var(--muted);
     font-size: 14px;
 }
 
-#themeToggle {
-    background: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 9px 12px;
-    border-radius: 9px;
-}
-
-#logoutBtn {
-    background: var(--danger);
-    color: white;
-    padding: 9px 16px;
-    border-radius: 8px;
-}
-
-/* ==============================
-   Main Layout
-================================ */
-
-main {
-    width: min(1200px, 90%);
-    margin: 35px auto;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.welcome-section {
-    margin-bottom: 25px;
-}
-
-.welcome-section h2 {
-    font-size: 27px;
-    margin-bottom: 6px;
-}
-
-.welcome-section p,
-.auth-card > p {
-    color: var(--muted);
-}
-
-/* ==============================
-   Authentication
-================================ */
+/* ---------- Authentication ---------- */
 
 .auth-container {
-    min-height: 70vh;
-    display: grid;
-    place-items: center;
+    min-height: calc(100vh - 190px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 0;
 }
 
 .auth-card {
-    width: min(420px, 100%);
-    padding: 35px;
+    width: min(100%, 460px);
+    padding: 38px;
+
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
 }
 
 .auth-card h2 {
-    font-size: 25px;
+    color: var(--text);
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
     margin-bottom: 8px;
+}
+
+.auth-card > p {
+    color: var(--muted);
+    margin-bottom: 25px;
 }
 
 .auth-tabs {
     display: flex;
-    gap: 10px;
-    margin: 25px 0;
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 25px;
+
+    background: var(--background);
+    border-radius: 12px;
 }
 
 .auth-tabs button {
     flex: 1;
-    padding: 11px;
-    background: var(--background);
-    color: var(--text);
-    border-radius: 8px;
+    padding: 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 650;
+    transition: all var(--transition);
 }
 
-.auth-tabs button.active {
-    background: var(--primary);
-    color: white;
+.auth-tabs button.active,
+.auth-tabs button[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
 }
 
-/* ==============================
-   Forms and Inputs
-================================ */
+/* ---------- Forms ---------- */
 
 form {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: end;
+    gap: 16px;
 }
 
-form input {
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+}
+
+form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+form input,
+form select,
+form textarea {
     width: 100%;
-    padding: 12px 14px;
-    background: var(--background);
+    min-height: 45px;
+    padding: 11px 13px;
+
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    outline: none;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+
+    transition: all var(--transition);
 }
 
-form input:focus {
+form input::placeholder,
+form textarea::placeholder {
+    color: #a5adbd;
+}
+
+form input:hover,
+form select:hover,
+form textarea:hover {
+    border-color: #b9c5dc;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+    outline: none;
     border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(49, 94, 251, 0.09);
 }
 
 form button {
-    width: 100%;
-    padding: 12px;
+    min-height: 44px;
+    padding: 10px 20px;
+
+    color: #ffffff;
     background: var(--primary);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: background 0.2s;
+    border: none;
+    border-radius: var(--radius-sm);
+
+    font-weight: 700;
+    transition: all var(--transition);
 }
 
 form button:hover {
     background: var(--primary-hover);
+    box-shadow: 0 6px 16px rgba(49, 94, 251, 0.2);
+    transform: translateY(-1px);
+}
+
+form button:active {
+    transform: translateY(0);
+}
+
+.auth-card form button {
+    width: 100%;
+    margin-top: 5px;
 }
 
 #authMessage,
 #readingMessage,
 #thresholdMessage {
-    margin-top: 14px;
-    font-size: 14px;
-    color: var(--muted);
+    width: 100%;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
 }
 
-/* ==============================
-   Statistics
-================================ */
+/* ---------- Dashboard Statistics ---------- */
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
-    margin-bottom: 25px;
+    margin-bottom: 28px;
 }
 
 .stat-card {
-    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+
+    min-height: 135px;
     padding: 23px;
+
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 13px;
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+
+    transition: transform var(--transition), box-shadow var(--transition);
 }
 
-.stat-card p {
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card h3 {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 650;
     margin-bottom: 12px;
 }
 
-.stat-card h2 {
-    font-size: 30px;
-    color: var(--primary);
+.stat-card p {
+    color: var(--text);
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1px;
 }
 
-/* ==============================
-   Panels
-================================ */
+/* ---------- Dashboard Panels ---------- */
 
 .panel {
-    background: var(--surface);
+    margin-bottom: 24px;
     padding: 25px;
-    margin-bottom: 22px;
+
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 13px;
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+
+    transition: background var(--transition), border-color var(--transition);
 }
 
-.panel h3 {
-    font-size: 19px;
+.panel h2 {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 750;
+    letter-spacing: -0.3px;
     margin-bottom: 20px;
 }
 
-.panel form {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+.panel h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
 }
 
-.panel form button {
+#operatorPanel,
+#adminPanel {
+    background:
+        linear-gradient(135deg, rgba(49, 94, 251, 0.035), transparent 55%),
+        var(--surface);
+}
+
+#operatorPanel form,
+#adminPanel form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 17px;
+}
+
+#operatorPanel form button,
+#adminPanel form button,
+#operatorPanel form p,
+#adminPanel form p {
     grid-column: 1 / -1;
 }
 
-/* ==============================
-   Tables
-================================ */
+#operatorPanel form label,
+#adminPanel form label {
+    min-width: 0;
+}
 
-.table-wrapper {
-    width: 100%;
-    overflow-x: auto;
+/* ---------- Tables ---------- */
+
+.panel > div {
+    max-width: 100%;
 }
 
 table {
     width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 10px;
 
-th,
-td {
-    padding: 14px 12px;
+    font-size: 13px;
     text-align: left;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
 }
 
-th {
+thead th {
+    padding: 14px 15px;
+
     color: var(--muted);
-    font-weight: 600;
-    background: var(--background);
+    background: var(--surface-soft);
+
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-td {
-    color: var(--text);
+thead th:first-child {
+    border-left: 1px solid var(--border);
+    border-top-left-radius: 10px;
+}
+
+thead th:last-child {
+    border-right: 1px solid var(--border);
+    border-top-right-radius: 10px;
+}
+
+tbody td {
+    padding: 14px 15px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background var(--transition);
+}
+
+tbody tr:hover {
+    background: var(--surface-soft);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
 }
 
 td button {
-    padding: 7px 10px;
+    padding: 7px 11px;
     margin: 2px;
-    border-radius: 6px;
-    background: var(--primary);
+
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+    transition: all var(--transition);
+}
+
+td button:hover {
     color: white;
+    background: var(--primary);
+}
+
+td button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+    padding: 22px 5%;
+    color: var(--muted);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: center;
     font-size: 12px;
 }
 
-/* ==============================
-   Footer
-================================ */
+/* ---------- Dark Mode ---------- */
 
-footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--muted);
-    font-size: 13px;
+body.dark-mode {
+    --background: #0d1422;
+    --surface: #151f31;
+    --surface-soft: #1b2940;
+
+    --text: #edf2fc;
+    --text-secondary: #b4bfd2;
+    --muted: #8492aa;
+
+    --border: #26354d;
+    --border-strong: #34445f;
+
+    --primary-soft: #1d315f;
+    --success-soft: #123b30;
+    --warning-soft: #45351a;
+    --danger-soft: #48242b;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
+    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.3);
+
+    background:
+        radial-gradient(circle at 10% 0%, rgba(49, 94, 251, 0.10), transparent 28%),
+        var(--background);
+    color: var(--text);
 }
 
-/* ==============================
-   Responsive Design
-================================ */
-
-@media (max-width: 850px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+body.dark-mode .topbar {
+    background: rgba(21, 31, 49, 0.92);
+    border-bottom-color: var(--border);
 }
 
-@media (max-width: 550px) {
+body.dark-mode .topbar h1 {
+    color: var(--text);
+}
+
+body.dark-mode #themeToggle {
+    background: var(--surface-soft);
+    border-color: var(--border);
+}
+
+body.dark-mode .auth-tabs {
+    background: var(--background);
+}
+
+body.dark-mode .auth-tabs button.active,
+body.dark-mode .auth-tabs button[aria-selected="true"] {
+    background: var(--surface);
+}
+
+body.dark-mode form input,
+body.dark-mode form select,
+body.dark-mode form textarea {
+    color: var(--text);
+    background: var(--background);
+    border-color: var(--border-strong);
+}
+
+body.dark-mode form input::placeholder,
+body.dark-mode form textarea::placeholder {
+    color: #687790;
+}
+
+body.dark-mode #operatorPanel,
+body.dark-mode #adminPanel {
+    background:
+        linear-gradient(135deg, rgba(49, 94, 251, 0.10), transparent 55%),
+        var(--surface);
+}
+
+body.dark-mode thead th {
+    background: var(--surface-soft);
+    border-color: var(--border);
+}
+
+body.dark-mode tbody tr:hover {
+    background: var(--surface-soft);
+}
+
+body.dark-mode footer {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+/* ---------- Responsive Design ---------- */
+
+@media (max-width: 1000px) {
     main {
         width: 94%;
-        margin: 20px auto;
     }
 
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel {
+        padding: 21px;
+    }
+}
+
+@media (max-width: 650px) {
     .topbar {
-        padding: 15px 4%;
+        min-height: 66px;
+        padding: 0 4%;
     }
 
     .topbar h1 {
         font-size: 22px;
     }
 
+    .header-actions {
+        gap: 8px;
+    }
+
+    #userName {
+        max-width: 105px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #logoutBtn {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    main {
+        width: 92%;
+        padding-top: 25px;
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 22px;
+    }
+
+    .welcome-section h2 {
+        font-size: 25px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-height: 115px;
+        padding: 17px;
+    }
+
+    .stat-card p {
+        font-size: 27px;
+    }
+
+    .panel {
+        padding: 17px;
+        border-radius: 13px;
+    }
+
+    #operatorPanel form,
+    #adminPanel form {
+        grid-template-columns: 1fr;
+    }
+
+    #operatorPanel form button,
+    #adminPanel form button,
+    #operatorPanel form p,
+    #adminPanel form p {
+        grid-column: auto;
+    }
+
+    .auth-card {
+        padding: 27px 21px;
+    }
+
+    .auth-card h2 {
+        font-size: 24px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .panel {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 380px) {
     .stats-grid {
         grid-template-columns: 1fr;
     }
 
-    .panel form {
-        grid-template-columns: 1fr;
+    #userName {
+        display: none;
     }
+}
 
-    .auth-card {
-        padding: 25px 20px;
-    }
+
+/* =====================================
+   ThresholdIQ Alert Severity Colours
+   ===================================== */
+
+.severity-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    min-width: 85px;
+}
+
+.severity-high {
+    color: #dc2626 !important;
+    background: #fee2e2 !important;
+    border: 1px solid #fecaca;
+}
+
+.severity-low {
+    color: #b45309 !important;
+    background: #fef3c7 !important;
+    border: 1px solid #fde68a;
+}
+
+.severity-normal {
+    color: #15803d !important;
+    background: #dcfce7 !important;
+    border: 1px solid #bbf7d0;
+}
+
+/* Dark mode */
+body.dark-mode .severity-high {
+    color: #fca5a5 !important;
+    background: #451f27 !important;
+    border-color: #78333d;
+}
+
+body.dark-mode .severity-low {
+    color: #fcd34d !important;
+    background: #44351c !important;
+    border-color: #72521f;
+}
+
+body.dark-mode .severity-normal {
+    color: #86efac !important;
+    background: #153b2d !important;
+    border-color: #276749;
 }
