@@ -1,3 +1,4 @@
+
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -17,24 +18,52 @@ const generateToken = (user) => {
 // Register new Operator
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
-        if (!name || !email || !password) {
+        // Validate input types
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "All fields are required"
+                message: "Name, email and password must be valid text fields"
             });
         }
 
-        if (password.length < 8) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least 8 characters"
-            });
-        }
-
+        // Normalize input
+        const normalizedName = name.trim();
         const normalizedEmail = email.trim().toLowerCase();
 
+        // Validate name
+        if (normalizedName.length < 2 || normalizedName.length > 80) {
+            return res.status(400).json({
+                success: false,
+                message: "Name must contain between 2 and 80 characters"
+            });
+        }
+
+        // Validate email
+        if (
+            normalizedEmail.length > 254 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address"
+            });
+        }
+
+        // Validate password
+        if (password.length < 8 || password.length > 128) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain between 8 and 128 characters"
+            });
+        }
+
+        // Check existing user
         const existingUser = await User.findOne({
             email: normalizedEmail
         });
@@ -46,10 +75,12 @@ const registerUser = async (req, res) => {
             });
         }
 
+        // Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
 
+        // Create Operator account
         const user = await User.create({
-            name: name.trim(),
+            name: normalizedName,
             email: normalizedEmail,
             password: hashedPassword,
             role: "OPERATOR"
@@ -72,6 +103,14 @@ const registerUser = async (req, res) => {
     } catch (error) {
         console.error("Registration error:", error.message);
 
+        // Handle duplicate email race condition
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered"
+            });
+        }
+
         return res.status(500).json({
             success: false,
             message: "Registration failed"
@@ -82,17 +121,44 @@ const registerUser = async (req, res) => {
 // Login existing user
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
-        if (!email || !password) {
+        // Validate input types
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Email and password are required"
+                message: "Email and password must be valid text fields"
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Validate email
+        if (
+            !normalizedEmail ||
+            normalizedEmail.length > 254 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address"
+            });
+        }
+
+        // Validate password
+        if (!password || password.length > 128) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid password"
+            });
+        }
+
+        // Find user
         const user = await User.findOne({
-            email: email.trim().toLowerCase()
+            email: normalizedEmail
         }).select("+password");
 
         if (!user) {
@@ -102,6 +168,7 @@ const loginUser = async (req, res) => {
             });
         }
 
+        // Compare password
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {

@@ -1,42 +1,97 @@
 
+const mongoose = require("mongoose");
 const Threshold = require("../models/Threshold");
+
+// Validate threshold ID
+const isValidThresholdId = (id) => {
+    return mongoose.Types.ObjectId.isValid(id) &&
+        /^[a-fA-F0-9]{24}$/.test(id);
+};
+
+// Validate threshold values
+const validateThresholdValues = (minValue, maxValue) => {
+    if (
+        minValue === undefined ||
+        maxValue === undefined ||
+        minValue === null ||
+        maxValue === null ||
+        minValue === "" ||
+        maxValue === ""
+    ) {
+        return {
+            valid: false,
+            message: "Minimum and maximum values are required"
+        };
+    }
+
+    const min = Number(minValue);
+    const max = Number(maxValue);
+
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+        return {
+            valid: false,
+            message: "Minimum and maximum must be valid numbers"
+        };
+    }
+
+    if (min >= max) {
+        return {
+            valid: false,
+            message: "Minimum value must be smaller than maximum value"
+        };
+    }
+
+    return {
+        valid: true,
+        min,
+        max
+    };
+};
 
 // Create a new threshold
 const createThreshold = async (req, res) => {
     try {
-        const { deviceId, parameter, minValue, maxValue } = req.body;
+        const { deviceId, parameter, minValue, maxValue } = req.body || {};
 
+        // Validate text fields
         if (
-            !deviceId ||
-            !parameter ||
-            minValue === undefined ||
-            maxValue === undefined
+            typeof deviceId !== "string" ||
+            typeof parameter !== "string" ||
+            !deviceId.trim() ||
+            !parameter.trim()
         ) {
             return res.status(400).json({
                 success: false,
-                message: "All fields are required"
+                message: "Valid device ID and parameter are required"
             });
         }
 
-        const min = Number(minValue);
-        const max = Number(maxValue);
-
+        // Validate text length
         if (
-            !Number.isFinite(min) ||
-            !Number.isFinite(max) ||
-            min >= max
+            deviceId.trim().length > 100 ||
+            parameter.trim().length > 100
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Minimum must be a valid number smaller than maximum"
+                message: "Device ID and parameter must not exceed 100 characters"
+            });
+        }
+
+        // Validate numeric range
+        const validation = validateThresholdValues(minValue, maxValue);
+
+        if (!validation.valid) {
+            return res.status(400).json({
+                success: false,
+                message: validation.message
             });
         }
 
         const threshold = await Threshold.create({
             deviceId: deviceId.trim(),
             parameter: parameter.trim(),
-            minValue: min,
-            maxValue: max,
+            minValue: validation.min,
+            maxValue: validation.max,
             updatedBy: req.user._id
         });
 
@@ -51,6 +106,13 @@ const createThreshold = async (req, res) => {
             return res.status(409).json({
                 success: false,
                 message: "Threshold already exists for this device and parameter"
+            });
+        }
+
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid threshold data"
             });
         }
 
@@ -89,34 +151,30 @@ const getThresholds = async (req, res) => {
 // Update an existing threshold
 const updateThreshold = async (req, res) => {
     try {
-        const { minValue, maxValue } = req.body;
+        const { id } = req.params;
+        const { minValue, maxValue } = req.body || {};
 
-        if (minValue === undefined || maxValue === undefined) {
+        if (!isValidThresholdId(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Minimum and maximum values are required"
+                message: "Invalid threshold ID"
             });
         }
 
-        const min = Number(minValue);
-        const max = Number(maxValue);
+        const validation = validateThresholdValues(minValue, maxValue);
 
-        if (
-            !Number.isFinite(min) ||
-            !Number.isFinite(max) ||
-            min >= max
-        ) {
+        if (!validation.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Minimum must be a valid number smaller than maximum"
+                message: validation.message
             });
         }
 
         const threshold = await Threshold.findByIdAndUpdate(
-            req.params.id,
+            id,
             {
-                minValue: min,
-                maxValue: max,
+                minValue: validation.min,
+                maxValue: validation.max,
                 updatedBy: req.user._id
             },
             {
@@ -139,6 +197,13 @@ const updateThreshold = async (req, res) => {
         });
 
     } catch (error) {
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid threshold data"
+            });
+        }
+
         console.error("Update threshold error:", error.message);
 
         return res.status(500).json({
@@ -151,7 +216,16 @@ const updateThreshold = async (req, res) => {
 // Delete a threshold
 const deleteThreshold = async (req, res) => {
     try {
-        const threshold = await Threshold.findByIdAndDelete(req.params.id);
+        const { id } = req.params;
+
+        if (!isValidThresholdId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid threshold ID"
+            });
+        }
+
+        const threshold = await Threshold.findByIdAndDelete(id);
 
         if (!threshold) {
             return res.status(404).json({
