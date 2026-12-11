@@ -26,29 +26,45 @@ const getAlerts = async (req, res) => {
     }
 };
 
-// Acknowledge an active alert
+// Acknowledge an active alert atomically
 const acknowledgeAlert = async (req, res) => {
     try {
-        const alert = await Alert.findById(req.params.id);
+        const { id } = req.params;
 
-        if (!alert) {
-            return res.status(404).json({
-                success: false,
-                message: "Alert not found"
-            });
-        }
-
-        if (alert.status !== "ACTIVE") {
+        if (!/^[a-fA-F0-9]{24}$/.test(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Only active alerts can be acknowledged"
+                message: "Invalid alert ID"
             });
         }
 
-        alert.status = "ACKNOWLEDGED";
-        alert.acknowledgedBy = req.user._id;
+        const alert = await Alert.findOneAndUpdate(
+            {
+                _id: id,
+                status: "ACTIVE"
+            },
+            {
+                $set: {
+                    status: "ACKNOWLEDGED",
+                    acknowledgedBy: req.user._id
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
 
-        await alert.save();
+        if (!alert) {
+            const exists = await Alert.exists({ _id: id });
+
+            return res.status(exists ? 409 : 404).json({
+                success: false,
+                message: exists
+                    ? "Alert is no longer active"
+                    : "Alert not found"
+            });
+        }
 
         return res.status(200).json({
             success: true,
@@ -66,29 +82,45 @@ const acknowledgeAlert = async (req, res) => {
     }
 };
 
-// Resolve an acknowledged alert
+// Resolve an acknowledged alert atomically
 const resolveAlert = async (req, res) => {
     try {
-        const alert = await Alert.findById(req.params.id);
+        const { id } = req.params;
 
-        if (!alert) {
-            return res.status(404).json({
-                success: false,
-                message: "Alert not found"
-            });
-        }
-
-        if (alert.status !== "ACKNOWLEDGED") {
+        if (!/^[a-fA-F0-9]{24}$/.test(id)) {
             return res.status(400).json({
                 success: false,
-                message: "Only acknowledged alerts can be resolved"
+                message: "Invalid alert ID"
             });
         }
 
-        alert.status = "RESOLVED";
-        alert.resolvedBy = req.user._id;
+        const alert = await Alert.findOneAndUpdate(
+            {
+                _id: id,
+                status: "ACKNOWLEDGED"
+            },
+            {
+                $set: {
+                    status: "RESOLVED",
+                    resolvedBy: req.user._id
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
 
-        await alert.save();
+        if (!alert) {
+            const exists = await Alert.exists({ _id: id });
+
+            return res.status(exists ? 409 : 404).json({
+                success: false,
+                message: exists
+                    ? "Only acknowledged alerts can be resolved"
+                    : "Alert not found"
+            });
+        }
 
         return res.status(200).json({
             success: true,
@@ -111,3 +143,4 @@ module.exports = {
     acknowledgeAlert,
     resolveAlert
 };
+
