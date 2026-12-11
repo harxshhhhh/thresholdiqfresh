@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test tests/alert.test.js tests/app.test.js tests/auth.test.js tests/sensor.test.js tests/threshold.test.js",
+    "test:integration": "node --test tests/integration/user.integration.test.js tests/integration/threshold.integration.test.js tests/integration/sensor.integration.test.js"
   },
   "keywords": [],
   "author": "",
