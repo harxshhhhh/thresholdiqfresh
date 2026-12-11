@@ -11,7 +11,20 @@ const generateToken = (user) => {
             role: user.role
         },
         process.env.JWT_SECRET,
-        { expiresIn: "1d" }
+        {
+            expiresIn: "1d",
+            algorithm: "HS256"
+        }
+    );
+};
+
+// Validate password length
+// Minimum: 8 characters
+// Maximum: 72 UTF-8 bytes (bcrypt limitation)
+const isValidPasswordLength = (password) => {
+    return (
+        password.length >= 8 &&
+        Buffer.byteLength(password, "utf8") <= 72
     );
 };
 
@@ -37,7 +50,10 @@ const registerUser = async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
 
         // Validate name
-        if (normalizedName.length < 2 || normalizedName.length > 80) {
+        if (
+            normalizedName.length < 2 ||
+            normalizedName.length > 80
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Name must contain between 2 and 80 characters"
@@ -56,10 +72,10 @@ const registerUser = async (req, res) => {
         }
 
         // Validate password
-        if (password.length < 8 || password.length > 128) {
+        if (!isValidPasswordLength(password)) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain between 8 and 128 characters"
+                message: "Password must contain at least 8 characters and no more than 72 UTF-8 bytes"
             });
         }
 
@@ -149,10 +165,10 @@ const loginUser = async (req, res) => {
         }
 
         // Validate password
-        if (!password || password.length > 128) {
+        if (!isValidPasswordLength(password)) {
             return res.status(400).json({
                 success: false,
-                message: "Please enter a valid password"
+                message: "Password must contain at least 8 characters and no more than 72 UTF-8 bytes"
             });
         }
 
@@ -169,7 +185,10 @@ const loginUser = async (req, res) => {
         }
 
         // Compare password
-        const isMatch = await bcrypt.compare(password, user.password);
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
 
         if (!isMatch) {
             return res.status(401).json({
