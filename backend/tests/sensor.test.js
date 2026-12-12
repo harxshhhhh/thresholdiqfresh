@@ -44,6 +44,16 @@ const mockThreshold = {
     maxValue: 80
 };
 
+const mockReadings = [
+    {
+        _id: "507f1f77bcf86cd799439016",
+        deviceId: "DEVICE-001",
+        parameter: "Temperature",
+        value: 50,
+        status: "NORMAL"
+    }
+];
+
 const mockUser = (t, user) => {
     t.mock.method(User, "findById", () => ({
         select: async () => user
@@ -79,6 +89,19 @@ const mockSensorAndAlert = (t) => {
             ...document
         }))
     );
+};
+
+// Mock the paginated Sensor.find() query
+const mockSensorFind = (t, readings = mockReadings, total = 1) => {
+    const query = {
+        populate: () => query,
+        sort: () => query,
+        skip: () => query,
+        limit: async () => readings
+    };
+
+    t.mock.method(Sensor, "find", () => query);
+    t.mock.method(Sensor, "countDocuments", async () => total);
 };
 
 // 1. Normal reading
@@ -239,17 +262,7 @@ for (const [role, token, user] of [
 ]) {
     test(`${role} should retrieve sensor readings`, async (t) => {
         mockUser(t, user);
-
-        t.mock.method(Sensor, "find", () => ({
-            populate: () => ({
-                sort: async () => [{
-                    deviceId: "DEVICE-001",
-                    parameter: "Temperature",
-                    value: 50,
-                    status: "NORMAL"
-                }]
-            })
-        }));
+        mockSensorFind(t);
 
         const response = await request(app)
             .get("/api/sensors/readings")
@@ -258,5 +271,48 @@ for (const [role, token, user] of [
         assert.equal(response.status, 200);
         assert.equal(response.body.success, true);
         assert.equal(response.body.count, 1);
+        assert.equal(response.body.readings.length, 1);
+        assert.equal(response.body.readings[0].deviceId, "DEVICE-001");
     });
 }
+
+// 10. Pagination metadata
+test("Sensor retrieval should return pagination metadata", async (t) => {
+    mockUser(t, mockOperator);
+    mockSensorFind(t, mockReadings, 25);
+
+    const response = await request(app)
+        .get("/api/sensors/readings?page=2&limit=10")
+        .set("Authorization", `Bearer ${operatorToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.page, 2);
+    assert.equal(response.body.limit, 10);
+    assert.equal(response.body.total, 25);
+    assert.equal(response.body.totalPages, 3);
+});
+
+// 11. Invalid page
+test("Sensor retrieval should reject invalid pagination", async (t) => {
+    mockUser(t, mockOperator);
+
+    const response = await request(app)
+        .get("/api/sensors/readings?page=-1")
+        .set("Authorization", `Bearer ${operatorToken}`);
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.success, false);
+});
+
+// 12. Limit above maximum
+test("Sensor retrieval should reject limits above 100", async (t) => {
+    mockUser(t, mockOperator);
+
+    const response = await request(app)
+        .get("/api/sensors/readings?limit=200")
+        .set("Authorization", `Bearer ${operatorToken}`);
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.success, false);
+});

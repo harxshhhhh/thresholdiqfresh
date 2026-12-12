@@ -10,6 +10,15 @@ let currentUser = JSON.parse(
 // DOM helper
 const $ = (id) => document.getElementById(id);
 
+// Independent pagination state for each dashboard section
+const PAGE_SIZE = 10;
+
+const paginationState = {
+    thresholds: { page: 1, totalPages: 1 },
+    alerts: { page: 1, totalPages: 1 },
+    readings: { page: 1, totalPages: 1 }
+};
+
 // ==========================================
 // Authentication and UI
 // ==========================================
@@ -51,6 +60,83 @@ function showDashboard() {
 }
 
 // ==========================================
+// Pagination Controls
+// ==========================================
+
+function updatePaginationControls(section, response) {
+    const state = paginationState[section];
+
+    const totalPages = Math.max(
+        1,
+        Number(response.totalPages) || 1
+    );
+
+    state.totalPages = totalPages;
+
+    const page = Math.min(
+        Math.max(1, Number(response.page) || state.page),
+        totalPages
+    );
+
+    state.page = page;
+
+    const prefix = section === "readings"
+        ? "reading"
+        : section === "thresholds"
+            ? "threshold"
+            : "alert";
+
+    const previousButton = $(`${prefix}Prev`);
+    const nextButton = $(`${prefix}Next`);
+    const pageInfo = $(`${prefix}PageInfo`);
+
+    if (pageInfo) {
+        pageInfo.textContent = `Page ${page} of ${totalPages}`;
+    }
+
+    if (previousButton) {
+        previousButton.disabled = page <= 1;
+    }
+
+    if (nextButton) {
+        nextButton.disabled = page >= totalPages;
+    }
+}
+
+function changePage(section, direction) {
+    const state = paginationState[section];
+    const nextPage = state.page + direction;
+
+    if (nextPage < 1 || nextPage > state.totalPages) {
+        return;
+    }
+
+    state.page = nextPage;
+    loadDashboard();
+}
+
+function bindPaginationControls() {
+    const controls = [
+        ["thresholdPrev", "thresholds", -1],
+        ["thresholdNext", "thresholds", 1],
+        ["alertPrev", "alerts", -1],
+        ["alertNext", "alerts", 1],
+        ["readingPrev", "readings", -1],
+        ["readingNext", "readings", 1]
+    ];
+
+    controls.forEach(([elementId, section, direction]) => {
+        const button = $(elementId);
+
+        if (button) {
+            button.addEventListener("click", () => {
+                changePage(section, direction);
+            });
+        }
+    });
+}
+
+// ==========================================
 // Login
 // ==========================================
 
@@ -72,6 +158,8 @@ $("loginForm").addEventListener("submit", async (event) => {
         );
 
         currentUser = response.user;
+
+        resetPagination();
 
         $("loginForm").reset();
 
@@ -153,6 +241,7 @@ $("logoutBtn").addEventListener("click", () => {
     localStorage.removeItem("thresholdiq_user");
 
     currentUser = null;
+    resetPagination();
 
     showLogin();
 });
@@ -161,32 +250,58 @@ $("logoutBtn").addEventListener("click", () => {
 // Dashboard Data
 // ==========================================
 
+function resetPagination() {
+    Object.values(paginationState).forEach((state) => {
+        state.page = 1;
+        state.totalPages = 1;
+    });
+}
+
 async function loadDashboard() {
     try {
         const [thresholdData, alertData, readingData] =
             await Promise.all([
-                getThresholds(),
-                getAlerts(),
-                getSensorReadings()
+                getThresholds(
+                    paginationState.thresholds.page,
+                    PAGE_SIZE
+                ),
+                getAlerts(
+                    paginationState.alerts.page,
+                    PAGE_SIZE
+                ),
+                getSensorReadings(
+                    paginationState.readings.page,
+                    PAGE_SIZE
+                )
             ]);
 
         const thresholds = thresholdData.thresholds || [];
         const alerts = alertData.alerts || [];
         const readings = readingData.readings || [];
 
-        // Statistics
-        $("totalReadings").textContent = readings.length;
+        updatePaginationControls("thresholds", thresholdData);
+        updatePaginationControls("alerts", alertData);
+        updatePaginationControls("readings", readingData);
 
-        $("activeAlerts").textContent = alerts.filter(
-            alert => alert.status === "ACTIVE"
-                || alert.status === "active"
-        ).length;
+        // Statistics use complete backend counts.
+        $("totalReadings").textContent =
+            readingData.total ?? readings.length;
 
-        $("normalReadings").textContent = readings.filter(
-            reading => reading.status === "NORMAL"
-        ).length;
+        $("activeAlerts").textContent =
+            alertData.activeCount
+            ?? alerts.filter(
+                alert => alert.status === "ACTIVE"
+                    || alert.status === "active"
+            ).length;
 
-        $("totalThresholds").textContent = thresholds.length;
+        $("normalReadings").textContent =
+            readingData.normalCount
+            ?? readings.filter(
+                reading => reading.status === "NORMAL"
+            ).length;
+
+        $("totalThresholds").textContent =
+            thresholdData.total ?? thresholds.length;
 
         renderThresholds(thresholds);
         renderAlerts(alerts);
@@ -229,6 +344,7 @@ $("thresholdForm").addEventListener("submit", async (event) => {
             true
         );
 
+        paginationState.thresholds.page = 1;
         await loadDashboard();
 
     } catch (error) {
@@ -288,6 +404,9 @@ async function deleteThresholdRecord(id) {
 
     try {
         await deleteThreshold(id);
+
+        paginationState.thresholds.page = 1;
+
         await loadDashboard();
         alert("Threshold deleted successfully.");
 
@@ -323,6 +442,9 @@ $("readingForm").addEventListener("submit", async (event) => {
             response.message || "Reading submitted successfully.",
             true
         );
+
+        paginationState.readings.page = 1;
+        paginationState.alerts.page = 1;
 
         await loadDashboard();
 
@@ -379,7 +501,6 @@ function renderAlerts(alerts) {
         const value = document.createElement("td");
         value.textContent = alert.value;
 
-        // Coloured severity badge
         const type = document.createElement("td");
 
         const severityBadge = document.createElement("span");
@@ -429,7 +550,6 @@ function renderAlerts(alerts) {
             actions.textContent = "Completed";
         }
 
-        // Legacy alerts use lowercase statuses.
         if (
             alert.status === "active"
             || alert.status === "resolved"
@@ -483,7 +603,6 @@ function renderReadings(readings) {
         const value = document.createElement("td");
         value.textContent = reading.value;
 
-        // Coloured reading status badge
         const status = document.createElement("td");
 
         const statusBadge = document.createElement("span");
@@ -531,6 +650,8 @@ $("themeToggle").addEventListener("click", () => {
 // ==========================================
 
 async function initializeApp() {
+    bindPaginationControls();
+
     if (!getToken() || !currentUser) {
         showLogin();
         return;

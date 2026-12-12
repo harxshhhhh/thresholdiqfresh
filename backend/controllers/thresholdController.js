@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const Threshold = require("../models/Threshold");
+const getPagination = require("../utils/pagination");
 
 // Validate threshold ID
 const isValidThresholdId = (id) => {
@@ -53,7 +54,6 @@ const createThreshold = async (req, res) => {
     try {
         const { deviceId, parameter, minValue, maxValue } = req.body || {};
 
-        // Validate text fields
         if (
             typeof deviceId !== "string" ||
             typeof parameter !== "string" ||
@@ -66,7 +66,6 @@ const createThreshold = async (req, res) => {
             });
         }
 
-        // Validate text length
         if (
             deviceId.trim().length > 100 ||
             parameter.trim().length > 100
@@ -77,7 +76,6 @@ const createThreshold = async (req, res) => {
             });
         }
 
-        // Validate numeric range
         const validation = validateThresholdValues(minValue, maxValue);
 
         if (!validation.valid) {
@@ -125,16 +123,37 @@ const createThreshold = async (req, res) => {
     }
 };
 
-// Get all thresholds
+// Get thresholds with pagination
 const getThresholds = async (req, res) => {
     try {
-        const thresholds = await Threshold.find()
-            .populate("updatedBy", "name email")
-            .sort({ updatedAt: -1 });
+        const pagination = getPagination(req.query);
+
+        if (!pagination.valid) {
+            return res.status(400).json({
+                success: false,
+                message: pagination.message
+            });
+        }
+
+        const { page, limit, skip } = pagination;
+
+        const [thresholds, total] = await Promise.all([
+            Threshold.find()
+                .populate("updatedBy", "name email")
+                .sort({ updatedAt: -1 })
+                .skip(skip)
+                .limit(limit),
+
+            Threshold.countDocuments()
+        ]);
 
         return res.status(200).json({
             success: true,
             count: thresholds.length,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
             thresholds
         });
 

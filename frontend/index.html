@@ -12,6 +12,7 @@
     <div id="app">
         <header class="topbar">
             <h1>Threshold<span>IQ</span></h1>
+
             <div class="header-actions">
                 <span id="userName"></span>
                 <button id="themeToggle">🌙</button>
@@ -20,6 +21,7 @@
         </header>
 
         <main>
+
             <!-- Authentication -->
             <section id="authSection" class="auth-container">
                 <div class="auth-card">
@@ -32,21 +34,46 @@
                     </div>
 
                     <form id="loginForm">
-                        <input type="email" id="loginEmail"
-                               placeholder="Email address" required>
-                        <input type="password" id="loginPassword"
-                               placeholder="Password" required>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="Email address"
+                            required
+                        >
+
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Password"
+                            required
+                        >
+
                         <button type="submit">Login</button>
                     </form>
 
                     <form id="registerForm" class="hidden">
-                        <input type="text" id="registerName"
-                               placeholder="Full name" required>
-                        <input type="email" id="registerEmail"
-                               placeholder="Email address" required>
-                        <input type="password" id="registerPassword"
-                               placeholder="Password (minimum 8 characters)"
-                               minlength="8" required>
+                        <input
+                            type="text"
+                            id="registerName"
+                            placeholder="Full name"
+                            required
+                        >
+
+                        <input
+                            type="email"
+                            id="registerEmail"
+                            placeholder="Email address"
+                            required
+                        >
+
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Password (minimum 8 characters)"
+                            minlength="8"
+                            required
+                        >
+
                         <button type="submit">Create Account</button>
                     </form>
 
@@ -64,61 +91,118 @@
                     </div>
                 </div>
 
-                <!-- Statistics -->
+                <!-- Dashboard Statistics -->
                 <div class="stats-grid">
+
                     <div class="stat-card">
                         <p>Total Readings</p>
                         <h2 id="totalReadings">0</h2>
                     </div>
+
                     <div class="stat-card">
                         <p>Active Alerts</p>
                         <h2 id="activeAlerts">0</h2>
                     </div>
+
                     <div class="stat-card">
                         <p>Normal Readings</p>
                         <h2 id="normalReadings">0</h2>
                     </div>
+
                     <div class="stat-card">
                         <p>Configured Thresholds</p>
                         <h2 id="totalThresholds">0</h2>
                     </div>
+
                 </div>
 
                 <!-- Operator Panel -->
                 <section id="operatorPanel" class="panel hidden">
+
                     <h3>Submit Sensor Reading</h3>
+
                     <form id="readingForm">
-                        <input type="text" id="readingDeviceId"
-                               placeholder="Device ID" required>
-                        <input type="text" id="readingParameter"
-                               placeholder="Parameter (e.g. Temperature)" required>
-                        <input type="number" id="readingValue"
-                               placeholder="Sensor value" step="any" required>
+
+                        <input
+                            type="text"
+                            id="readingDeviceId"
+                            placeholder="Device ID"
+                            required
+                        >
+
+                        <input
+                            type="text"
+                            id="readingParameter"
+                            placeholder="Parameter (e.g. Temperature)"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            id="readingValue"
+                            placeholder="Sensor value"
+                            step="any"
+                            required
+                        >
+
                         <button type="submit">Submit Reading</button>
+
                     </form>
+
                     <p id="readingMessage"></p>
+
                 </section>
 
                 <!-- Admin Panel -->
                 <section id="adminPanel" class="panel hidden">
+
                     <h3>Configure Threshold</h3>
+
                     <form id="thresholdForm">
-                        <input type="text" id="thresholdDeviceId"
-                               placeholder="Device ID" required>
-                        <input type="text" id="thresholdParameter"
-                               placeholder="Parameter" required>
-                        <input type="number" id="minValue"
-                               placeholder="Minimum value" step="any" required>
-                        <input type="number" id="maxValue"
-                               placeholder="Maximum value" step="any" required>
+
+                        <input
+                            type="text"
+                            id="thresholdDeviceId"
+                            placeholder="Device ID"
+                            required
+                        >
+
+                        <input
+                            type="text"
+                            id="thresholdParameter"
+                            placeholder="Parameter"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            id="minValue"
+                            placeholder="Minimum value"
+                            step="any"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            id="maxValue"
+                            placeholder="Maximum value"
+                            step="any"
+                            required
+                        >
+
                         <button type="submit">Save Threshold</button>
+
                     </form>
+
                     <p id="thresholdMessage"></p>
+
                 </section>
 
-                <!-- Threshold List -->
+                <!-- Configured Thresholds -->
                 <section class="panel">
+
                     <h3>Configured Thresholds</h3>
+
                     <div class="table-wrapper">
                         <table>
                             <thead>
@@ -130,14 +214,44 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="thresholdTable"></tbody>
                         </table>
                     </div>
+
+                    <!-- Threshold Pagination -->
+                    <div
+                        class="pagination-controls"
+                        id="thresholdPagination"
+                    >
+                        <button
+                            type="button"
+                            id="thresholdPrev"
+                            disabled
+                        >
+                            Previous
+                        </button>
+
+                        <span id="thresholdPageInfo">
+                            Page 1 of 1
+                        </span>
+
+                        <button
+                            type="button"
+                            id="thresholdNext"
+                            disabled
+                        >
+                            Next
+                        </button>
+                    </div>
+
                 </section>
 
-                <!-- Alerts -->
+                <!-- Alert Management -->
                 <section class="panel">
+
                     <h3>Alert Management</h3>
+
                     <div class="table-wrapper">
                         <table>
                             <thead>
@@ -150,14 +264,44 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="alertTable"></tbody>
                         </table>
                     </div>
+
+                    <!-- Alert Pagination -->
+                    <div
+                        class="pagination-controls"
+                        id="alertPagination"
+                    >
+                        <button
+                            type="button"
+                            id="alertPrev"
+                            disabled
+                        >
+                            Previous
+                        </button>
+
+                        <span id="alertPageInfo">
+                            Page 1 of 1
+                        </span>
+
+                        <button
+                            type="button"
+                            id="alertNext"
+                            disabled
+                        >
+                            Next
+                        </button>
+                    </div>
+
                 </section>
 
-                <!-- Sensor History -->
+                <!-- Sensor Reading History -->
                 <section class="panel">
+
                     <h3>Sensor Reading History</h3>
+
                     <div class="table-wrapper">
                         <table>
                             <thead>
@@ -169,20 +313,56 @@
                                     <th>Recorded At</th>
                                 </tr>
                             </thead>
+
                             <tbody id="readingTable"></tbody>
                         </table>
                     </div>
+
+                    <!-- Sensor Reading Pagination -->
+                    <div
+                        class="pagination-controls"
+                        id="readingPagination"
+                    >
+                        <button
+                            type="button"
+                            id="readingPrev"
+                            disabled
+                        >
+                            Previous
+                        </button>
+
+                        <span id="readingPageInfo">
+                            Page 1 of 1
+                        </span>
+
+                        <button
+                            type="button"
+                            id="readingNext"
+                            disabled
+                        >
+                            Next
+                        </button>
+                    </div>
+
                 </section>
 
             </section>
+
         </main>
 
+        <!-- Footer -->
         <footer>
-            <p>ThresholdIQ © 2026 | Smart Alert Management System</p>
+            <p>
+                ThresholdIQ © 2026 |
+                Smart Alert Management System
+            </p>
         </footer>
+
     </div>
 
+    <!-- JavaScript Files -->
     <script src="js/api.js"></script>
     <script src="js/app.js"></script>
+
 </body>
 </html>

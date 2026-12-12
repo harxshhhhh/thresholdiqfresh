@@ -6,6 +6,16 @@ function getToken() {
     return localStorage.getItem("thresholdiq_token");
 }
 
+// Build pagination query parameters
+function getPaginationQuery(page = 1, limit = 10) {
+    const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit)
+    });
+
+    return `?${params.toString()}`;
+}
+
 // Common API request handler
 async function apiRequest(endpoint, options = {}) {
     const token = getToken();
@@ -61,8 +71,10 @@ async function loginAccount(credentials) {
 // Threshold APIs
 // ==============================
 
-async function getThresholds() {
-    return apiRequest("/thresholds");
+async function getThresholds(page = 1, limit = 10) {
+    return apiRequest(
+        `/thresholds${getPaginationQuery(page, limit)}`
+    );
 }
 
 async function createThreshold(thresholdData) {
@@ -96,16 +108,20 @@ async function submitSensorReading(readingData) {
     });
 }
 
-async function getSensorReadings() {
-    return apiRequest("/sensors/readings");
+async function getSensorReadings(page = 1, limit = 10) {
+    return apiRequest(
+        `/sensors/readings${getPaginationQuery(page, limit)}`
+    );
 }
 
 // ==============================
 // Alert APIs
 // ==============================
 
-async function getAlerts() {
-    return apiRequest("/alerts");
+async function getAlerts(page = 1, limit = 10) {
+    return apiRequest(
+        `/alerts${getPaginationQuery(page, limit)}`
+    );
 }
 
 async function acknowledgeAlert(id) {

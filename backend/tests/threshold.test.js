@@ -56,6 +56,19 @@ const mockAuthenticatedUser = (t, user) => {
     }));
 };
 
+// Helper: mock paginated threshold retrieval
+const mockThresholdFind = (t, thresholds = [validThreshold], total = 1) => {
+    const query = {
+        populate: () => query,
+        sort: () => query,
+        skip: () => query,
+        limit: async () => thresholds
+    };
+
+    t.mock.method(Threshold, "find", () => query);
+    t.mock.method(Threshold, "countDocuments", async () => total);
+};
+
 // 1. Admin successfully creates threshold
 test("ADMIN should create a threshold successfully", async (t) => {
     mockAuthenticatedUser(t, mockAdmin);
@@ -196,12 +209,7 @@ for (const [role, token, user] of [
 ]) {
     test(`${role} should retrieve thresholds`, async (t) => {
         mockAuthenticatedUser(t, user);
-
-        t.mock.method(Threshold, "find", () => ({
-            populate: () => ({
-                sort: async () => [validThreshold]
-            })
-        }));
+        mockThresholdFind(t);
 
         const response = await request(app)
             .get("/api/thresholds")
@@ -210,6 +218,7 @@ for (const [role, token, user] of [
         assert.equal(response.status, 200);
         assert.equal(response.body.success, true);
         assert.equal(response.body.count, 1);
+        assert.equal(response.body.thresholds.length, 1);
     });
 }
 
@@ -300,4 +309,45 @@ test("Threshold deletion should reject invalid ID", async (t) => {
         .set("Authorization", `Bearer ${adminToken}`);
 
     assert.equal(response.status, 400);
+});
+
+// 15. Pagination metadata
+test("Threshold retrieval should return pagination metadata", async (t) => {
+    mockAuthenticatedUser(t, mockAdmin);
+    mockThresholdFind(t, [validThreshold], 25);
+
+    const response = await request(app)
+        .get("/api/thresholds?page=2&limit=10")
+        .set("Authorization", `Bearer ${adminToken}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.page, 2);
+    assert.equal(response.body.limit, 10);
+    assert.equal(response.body.total, 25);
+    assert.equal(response.body.totalPages, 3);
+});
+
+// 16. Invalid pagination
+test("Threshold retrieval should reject invalid pagination", async (t) => {
+    mockAuthenticatedUser(t, mockAdmin);
+
+    const response = await request(app)
+        .get("/api/thresholds?page=-1")
+        .set("Authorization", `Bearer ${adminToken}`);
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.success, false);
+});
+
+// 17. Limit above maximum
+test("Threshold retrieval should reject limits above 100", async (t) => {
+    mockAuthenticatedUser(t, mockAdmin);
+
+    const response = await request(app)
+        .get("/api/thresholds?limit=200")
+        .set("Authorization", `Bearer ${adminToken}`);
+
+    assert.equal(response.status, 400);
+    assert.equal(response.body.success, false);
 });

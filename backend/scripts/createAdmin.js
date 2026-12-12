@@ -11,46 +11,71 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-const ask = (question) =>
-    new Promise((resolve) => rl.question(question, resolve));
+const ask = (question) => {
+    return new Promise((resolve) => {
+        rl.question(question, resolve);
+    });
+};
 
-const askPassword = () =>
-    new Promise((resolve) => {
-        process.stdout.write("Admin password (minimum 8 characters): ");
+const askPassword = () => {
+    return new Promise((resolve) => {
+        const stdin = process.stdin;
+        const stdout = process.stdout;
+
+        // Fall back to a normal prompt when raw terminal input is unavailable.
+        if (typeof stdin.setRawMode !== "function" || !stdin.isTTY) {
+            rl.question("Admin password: ", resolve);
+            return;
+        }
+
+        stdout.write("Admin password: ");
 
         let password = "";
 
-        const stdin = process.stdin;
-        stdin.setRawMode(true);
-        stdin.resume();
-        stdin.setEncoding("utf8");
+        const onData = (char) => {
+            const input = char.toString();
 
-        const onData = (key) => {
-            if (key === "\u0003") {
-                process.stdout.write("\n");
+            if (input === "\u0003") {
+                stdin.removeListener("data", onData);
                 stdin.setRawMode(false);
+                stdout.write("\n");
+                process.exitCode = 1;
                 rl.close();
-                process.exit(1);
+                return;
             }
 
-            if (key === "\r" || key === "\n") {
-                stdin.setRawMode(false);
-                stdin.pause();
+            if (input === "\r" || input === "\n") {
                 stdin.removeListener("data", onData);
-                process.stdout.write("\n");
+                stdin.setRawMode(false);
+                stdout.write("\n");
                 resolve(password);
-            } else if (key === "\u007f" || key === "\b") {
+                return;
+            }
+
+            if (input === "\u007f" || input === "\b") {
                 password = password.slice(0, -1);
-            } else {
-                password += key;
+                return;
+            }
+
+            if (input >= " ") {
+                password += input;
             }
         };
 
+        stdin.setRawMode(true);
+        stdin.resume();
         stdin.on("data", onData);
     });
+};
 
 const createAdmin = async () => {
+    let exitCode = 0;
+
     try {
+        if (!process.env.MONGO_URI) {
+            throw new Error("MONGO_URI is not configured.");
+        }
+
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("Connected to MongoDB.");
@@ -59,18 +84,31 @@ const createAdmin = async () => {
         const email = (await ask("Admin email: ")).trim().toLowerCase();
         const password = await askPassword();
 
-        if (!name || !email || password.length < 8) {
-            throw new Error("Invalid details. Check name, email and password length.");
+        // Validate administrator details.
+        if (
+            name.length < 2 ||
+            name.length > 80 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+            email.length > 254 ||
+            password.length < 8 ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            throw new Error(
+                "Invalid details. Name must be 2–80 characters, email must be valid, and password must be 8–72 bytes."
+            );
         }
 
+        // Check whether the email already exists.
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
             throw new Error("An account with this email already exists.");
         }
 
+        // Hash the password before saving.
         const hashedPassword = await bcrypt.hash(password, 12);
 
+        // Create administrator account.
         await User.create({
             name,
             email,
@@ -82,10 +120,21 @@ const createAdmin = async () => {
 
     } catch (error) {
         console.error("Admin creation failed:", error.message);
+        exitCode = 1;
+
     } finally {
         rl.close();
-        await mongoose.disconnect();
-        process.exit(0);
+
+        try {
+            if (mongoose.connection.readyState !== 0) {
+                await mongoose.disconnect();
+            }
+        } catch (error) {
+            console.error("Database disconnection failed:", error.message);
+            exitCode = 1;
+        }
+
+        process.exitCode = exitCode;
     }
 };
 
